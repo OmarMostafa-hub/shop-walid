@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تتبع الطلب</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+  }
+
+  header {
+    background-color: #4CAF50;
+    color: white;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 30px auto;
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+  }
+
+  .order-info {
+    font-size: 18px;
+    margin-bottom: 30px;
+    line-height: 2;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 30px;
+    margin: 20px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 15px;
+    width: 4px;
+    height: 100%;
+    background-color: #ccc;
+    border-radius: 2px;
+  }
+
+  .step {
+    position: relative;
+    margin-bottom: 40px;
+    padding-left: 20px;
+  }
+
+  .step:last-child {
+    margin-bottom: 0;
+  }
+
+  .step-circle {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background-color: #ccc;
+    position: absolute;
+    left: 0;
+    top: 0;
+    text-align: center;
+    line-height: 25px;
+    color: white;
+    font-weight: bold;
+  }
+
+  .step.completed .step-circle {
+    background-color: #4CAF50;
+  }
+
+  .step.in-progress .step-circle {
+    background-color: #ff9800;
+  }
+
+  .step p {
+    margin: 0;
+    font-size: 17px;
+    color: #555;
+  }
+
+  iframe {
+    width: 100%;
+    height: 350px;
+    border: none;
+    border-radius: 10px;
+    margin-top: 20px;
+  }
+
+  button {
+    display: block;
+    margin: 20px auto 0;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background-color: #45a049;
+  }
+
+  /* تقييم المنتج */
+  .star {
+    font-size: 30px;
+    cursor: pointer;
+    color: #ccc;
+    transition: color 0.3s;
+  }
+  .star.selected, .star:hover, .star:hover ~ .star {
+    color: #ff9800;
+  }
+
+  textarea {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    resize: vertical;
+  }
+    header { background: #ffcb05; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    header h1 { color: #222; font-size: 28px; }
+    header nav a { margin: 0 10px; text-decoration: none; color: #222; font-weight: bold; }
+    header nav a:hover { color: #0077ff; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>تتبع الطلب</h1>
+
+  
+    <nav>
+      <a href="./cart.html">السلة</a>
+      <a href="index.html">الرئيسية</a>
+      <a href="products.html">المنتجات</a>
+     
+    </nav>
+  </header>
+
+
+<div class="container">
+  <h2>حالة طلبك</h2>
+  <div class="order-info">
+    <p>رقم الطلب: <span id="orderNumber">#12345</span></p>
+    <p>تاريخ الطلب: <span id="orderDate">15-09-2025</span></p>
+    <p>تاريخ التوصيل المتوقع: <span id="deliveryDate">20-09-2025</span></p>
+  </div>
+
+  <!-- Timeline الطلب -->
+  <div class="timeline">
+    <div class="step in-progress" id="step1">
+      <div class="step-circle">1</div>
+      <p>جارٍ التجهيز</p>
+    </div>
+    <div class="step" id="step2">
+      <div class="step-circle">2</div>
+      <p>تم الشحن</p>
+    </div>
+    <div class="step" id="step3">
+      <div class="step-circle">3</div>
+      <p>تم التوصيل</p>
+    </div>
+  </div>
+
+  <!-- الخريطة باستخدام Google Maps Embed -->
+  <iframe
+    id="map"
+    src="https://www.google.com/maps?q=Cairo,+Egypt&output=embed"
+    allowfullscreen
+    loading="lazy">
+  </iframe>
+
+  <button onclick="nextStep()">تحديث الحالة</button>
+</div>
+
+<!-- تقييم المنتج -->
+<div class="container">
+  <h2>قيم المنتج</h2>
+  <div class="rating">
+    <span class="star" data-value="1">&#9733;</span>
+    <span class="star" data-value="2">&#9733;</span>
+    <span class="star" data-value="3">&#9733;</span>
+    <span class="star" data-value="4">&#9733;</span>
+    <span class="star" data-value="5">&#9733;</span>
+  </div>
+  <textarea id="review" rows="4" placeholder="اكتب تعليقك هنا..."></textarea>
+  <button onclick="submitReview()">إرسال التقييم</button>
+</div>
+
+<script>
+  const steps = [
+    document.getElementById('step1'),
+    document.getElementById('step2'),
+    document.getElementById('step3')
+  ];
+
+  // روابط الخريطة لكل مرحلة
+  const mapLinks = [
+    "https://www.google.com/maps?q=Cairo,+Egypt&output=embed",
+    "https://www.google.com/maps?q=Giza,+Egypt&output=embed",
+    "https://www.google.com/maps?q=Heliopolis,+Cairo,+Egypt&output=embed"
+  ];
+
+  let current = 0;
+
+  function nextStep() {
+    if(current < steps.length - 1) {
+      steps[current].classList.remove('in-progress');
+      steps[current].classList.add('completed');
+      current++;
+      steps[current].classList.add('in-progress');
+      document.getElementById('map').src = mapLinks[current];
+    } else {
+      steps[current].classList.remove('in-progress');
+      steps[current].classList.add('completed');
+      alert("تم توصيل طلبك ✅");
+    }
+  }
+
+  // نظام تقييم المنتج
+  let selectedRating = 0;
+  const stars = document.querySelectorAll('.star');
+
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      selectedRating = star.dataset.value;
+      updateStars(selectedRating);
+    });
+    star.addEventListener('mouseover', () => updateStars(star.dataset.value));
+    star.addEventListener('mouseout', () => updateStars(selectedRating));
+  });
+
+  function updateStars(rating) {
+    stars.forEach(star => {
+      if(star.dataset.value <= rating) star.classList.add('selected');
+      else star.classList.remove('selected');
+    });
+  }
+
+  function submitReview() {
+    const reviewText = document.getElementById('review').value;
+    if(selectedRating == 0){
+      alert("من فضلك اختر عدد النجوم أولاً ⭐");
+      return;
+    }
+    alert(`شكراً لتقييمك! \nعدد النجوم: ${selectedRating}\nتعليقك: ${reviewText}`);
+    document.getElementById('review').value = '';
+    selectedRating = 0;
+    updateStars(0);
+  }
+</script>
+
+</body>
+</html>

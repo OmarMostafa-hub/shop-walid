@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>السلة</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f8f8f8;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background-color: #4CAF50;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 24px;
+    }
+    .cart-container {
+        max-width: 900px;
+        margin: 30px auto;
+        background-color: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 15px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+    }
+    th {
+        background-color: #f2f2f2;
+    }
+    .total {
+        text-align: right;
+        font-size: 20px;
+        margin-top: 20px;
+    }
+    .btn {
+        background-color: #4CAF50;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 16px;
+    }
+    .btn:hover {
+        background-color: #45a049;
+    }
+    .qty-btn {
+        padding: 5px 10px;
+        margin: 0 5px;
+        cursor: pointer;
+        background-color: #ddd;
+        border: none;
+        border-radius: 5px;
+    }
+    .qty-btn:hover {
+        background-color: #ccc;
+    }
+    .remove-btn {
+        background-color: #f44336;
+    }
+    .remove-btn:hover {
+        background-color: #da190b;
+    }
+</style>
+</head>
+<body>
+
+<header>السلة</header>
+
+<div class="cart-container">
+    <table>
+        <thead>
+            <tr>
+                <th>الصورة</th>
+                <th>اسم المنتج</th>
+                <th>الكمية</th>
+                <th>السعر</th>
+                <th>الإجمالي</th>
+                <th>حذف</th>
+            </tr>
+        </thead>
+        <tbody id="cart-items">
+            <!-- المنتجات هتظهر هنا -->
+        </tbody>
+    </table>
+    <div class="total" id="cart-total">الإجمالي: 0 جنيه</div>
+    <br>
+    <a href="checkout.html" class="btn">إتمام الشراء</a>
+</div>
+
+<script>
+    // جلب السلة من LocalStorage أو إنشاء سلة جديدة إذا لا توجد
+    let cart = JSON.parse(localStorage.getItem('cart')) || [
+        { id:1, name: "منتج 1", price: 100, quantity: 2, image: "OIP.jpeg" },
+        { id:2, name: "منتج 2", price: 200, quantity: 1, image: "OIP.webd" }
+    ];
+
+    const cartItems = document.getElementById('cart-items');
+    const cartTotal = document.getElementById('cart-total');
+
+    function renderCart() {
+        cartItems.innerHTML = '';
+        let total = 0;
+
+        cart.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><img src="${item.image}" width="80"></td>
+                <td>${item.name}</td>
+                <td>
+                    <button class="qty-btn" onclick="changeQuantity(${item.id}, -1)">-</button>
+                    ${item.quantity}
+                    <button class="qty-btn" onclick="changeQuantity(${item.id}, 1)">+</button>
+                </td>
+                <td>${item.price} جنيه</td>
+                <td>${itemTotal} جنيه</td>
+                <td><button class="qty-btn remove-btn" onclick="removeItem(${item.id})">حذف</button></td>
+            `;
+            cartItems.appendChild(row);
+        });
+
+        cartTotal.textContent = `الإجمالي: ${total} جنيه`;
+
+        // تحديث LocalStorage
+        localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function changeQuantity(id, amount) {
+        cart = cart.map(item => {
+            if(item.id === id) {
+                item.quantity += amount;
+                if(item.quantity < 1) item.quantity = 1;
+            }
+            return item;
+        });
+        renderCart();
+    }
+
+    function removeItem(id) {
+        cart = cart.filter(item => item.id !== id);
+        renderCart();
+    }
+
+    renderCart();
+</script>
+
+</body>
+</html>
